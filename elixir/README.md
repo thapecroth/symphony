@@ -121,6 +121,9 @@ Notes:
   Symphony validation.
 - `agent.max_turns` caps how many back-to-back Codex turns Symphony will run in a single agent
   invocation when a turn completes normally but the issue is still in an active state. Default: `20`.
+- `agent.driver` selects the coding-agent backend. Defaults to `codex`. Currently only `codex` is
+  supported; additional drivers can be plugged in by implementing the `SymphonyElixir.AgentDriver`
+  behaviour and registering them in the runtime driver registry.
 - If the Markdown body is blank, Symphony uses a default prompt template that includes the issue
   identifier, title, and body.
 - Use `hooks.after_create` to bootstrap a fresh workspace. For a Git-backed repo, you can run

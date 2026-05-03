@@ -1,7 +1,12 @@
 defmodule SymphonyElixir.Codex.AppServer do
   @moduledoc """
   Minimal client for the Codex app-server JSON-RPC 2.0 stream over stdio.
+
+  Implements `SymphonyElixir.AgentDriver` so `AgentRunner` can dispatch
+  to it through the driver registry.
   """
+
+  @behaviour SymphonyElixir.AgentDriver
 
   require Logger
   alias SymphonyElixir.{Codex.DynamicTool, Config, PathSafety, SSH}
@@ -36,6 +41,7 @@ defmodule SymphonyElixir.Codex.AppServer do
     end
   end
 
+  @impl SymphonyElixir.AgentDriver
   @spec start_session(Path.t(), keyword()) :: {:ok, session()} | {:error, term()}
   def start_session(workspace, opts \\ []) do
     worker_host = Keyword.get(opts, :worker_host)
@@ -66,6 +72,7 @@ defmodule SymphonyElixir.Codex.AppServer do
     end
   end
 
+  @impl SymphonyElixir.AgentDriver
   @spec run_turn(session(), String.t(), map(), keyword()) :: {:ok, map()} | {:error, term()}
   def run_turn(
         %{
@@ -139,6 +146,7 @@ defmodule SymphonyElixir.Codex.AppServer do
     end
   end
 
+  @impl SymphonyElixir.AgentDriver
   @spec stop_session(session()) :: :ok
   def stop_session(%{port: port}) when is_port(port) do
     stop_port(port)
