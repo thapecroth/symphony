@@ -70,7 +70,10 @@ defmodule SymphonyElixir.AgentDriver do
   end
 
   defp default_registry do
-    %{@default_driver => SymphonyElixir.Codex.AppServer}
+    %{
+      @default_driver => SymphonyElixir.Codex.AppServer,
+      "droid" => SymphonyElixir.Droid.AppServer
+    }
   end
 
   defp normalize(nil), do: @default_driver

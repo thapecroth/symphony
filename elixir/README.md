@@ -121,9 +121,47 @@ Notes:
   Symphony validation.
 - `agent.max_turns` caps how many back-to-back Codex turns Symphony will run in a single agent
   invocation when a turn completes normally but the issue is still in an active state. Default: `20`.
-- `agent.driver` selects the coding-agent backend. Defaults to `codex`. Currently only `codex` is
-  supported; additional drivers can be plugged in by implementing the `SymphonyElixir.AgentDriver`
-  behaviour and registering them in the runtime driver registry.
+- `agent.driver` selects the coding-agent backend. Defaults to `codex`. The built-in drivers are
+  `codex` (OpenAI Codex app-server) and `droid` (Factory.ai's `droid` CLI in `droid exec` mode).
+  Additional drivers can be plugged in by implementing the `SymphonyElixir.AgentDriver` behaviour
+  and registering them in the runtime driver registry.
+
+### Using the `droid` driver
+
+Set `agent.driver: droid` and (optionally) configure a `droid:` block in `WORKFLOW.md`:
+
+```yaml
+agent:
+  driver: droid
+droid:
+  command: droid exec
+  auto_level: high              # one of: low | medium | high
+  skip_permissions_unsafe: false
+  output_format: stream-json    # one of: stream-json | stream-jsonrpc
+  # model: custom:my-model
+  # reasoning_effort: high
+  turn_timeout_ms: 3600000
+  read_timeout_ms: 5000
+  stall_timeout_ms: 300000
+```
+
+Notes specific to the droid driver:
+
+- Authenticate with `droid login` or set `FACTORY_API_KEY=fk-...` in the worker shell environment.
+- The driver runs `droid exec --output-format stream-json` once per turn. Cross-turn continuation
+  reuses the droid session id (`-s <session-id>`) extracted from the previous turn's `system/init`
+  event, so the same Linear ticket gets a coherent multi-turn run.
+- **Weaker isolation than Codex.** Droid does not expose a sandbox flag analogous to Codex's
+  `thread_sandbox` / `turn_sandbox_policy`. The only filesystem boundary the driver applies is
+  `--cwd <workspace>`. If you need stronger isolation, run on dedicated SSH worker hosts or inside
+  containers managed by your hooks.
+- **No `linear_graphql` client-side tool injection.** Symphony cannot serve a per-session GraphQL
+  tool to droid the way it does for Codex. Configure Linear's official MCP server instead — for
+  example `droid mcp add linear https://mcp.linear.app/sse --type http` — and update repo skills
+  to call the Linear MCP tools.
+- **Local execution only.** Remote SSH worker hosts are not supported by the droid driver yet;
+  configuring `worker.ssh_hosts` while using the droid driver makes session start fail with
+  `{:droid_remote_unsupported, host}`.
 - If the Markdown body is blank, Symphony uses a default prompt template that includes the issue
   identifier, title, and body.
 - Use `hooks.after_create` to bootstrap a fresh workspace. For a Git-backed repo, you can run

@@ -919,6 +919,17 @@ Protocol source of truth:
 - Symphony-specific requirements in this section still control orchestration behavior, workspace
   selection, prompt construction, continuation handling, and observability extraction.
 
+Pluggable drivers:
+
+- Implementations MAY support additional coding-agent drivers beyond Codex app-server (for
+  example Factory.ai's `droid` CLI in `droid exec` mode). When they do, the orchestration
+  responsibilities below (workspace selection, session lifecycle, continuation handling, event
+  emission, and error mapping) MUST still be honored, but the on-the-wire protocol is governed by
+  whatever the targeted coding agent speaks.
+- Implementations that ship more than one driver MUST document each driver's chosen approval,
+  sandbox, and operator-confirmation posture per Section 10.5, including any reduced isolation
+  guarantees relative to the Codex app-server defaults.
+
 ### 10.1 Launch Contract
 
 Subprocess launch parameters:
