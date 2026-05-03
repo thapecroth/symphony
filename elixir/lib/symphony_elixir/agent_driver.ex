@@ -41,7 +41,8 @@ defmodule SymphonyElixir.AgentDriver do
   @spec known_names() :: [String.t()]
   def known_names, do: registry() |> Map.keys() |> Enum.sort()
 
-  @spec resolve(String.t() | nil) :: {:ok, module()} | {:error, {:unknown_agent_driver, String.t()}}
+  @spec resolve(name :: String.t() | nil) ::
+          {:ok, module()} | {:error, {:unknown_agent_driver, String.t()}}
   def resolve(name) do
     normalized = normalize(name)
 
@@ -74,5 +75,4 @@ defmodule SymphonyElixir.AgentDriver do
 
   defp normalize(nil), do: @default_driver
   defp normalize(name) when is_binary(name), do: name |> String.trim() |> String.downcase()
-  defp normalize(name) when is_atom(name), do: name |> Atom.to_string() |> normalize()
 end

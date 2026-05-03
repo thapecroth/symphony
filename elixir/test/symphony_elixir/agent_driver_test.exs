@@ -2,6 +2,7 @@ defmodule SymphonyElixir.AgentDriverTest do
   use SymphonyElixir.TestSupport
 
   alias SymphonyElixir.AgentDriver
+  alias SymphonyElixir.Config.Schema
 
   describe "default_name/0" do
     test "returns codex" do
@@ -64,6 +65,16 @@ defmodule SymphonyElixir.AgentDriverTest do
           Application.put_env(:symphony_elixir, :agent_driver_registry, previous)
         end
       end
+    end
+  end
+
+  describe "Schema.normalize_agent_driver/1" do
+    test "returns the default driver name when given nil" do
+      assert Schema.normalize_agent_driver(nil) == "codex"
+    end
+
+    test "downcases and trims string values" do
+      assert Schema.normalize_agent_driver("  CODEX  ") == "codex"
     end
   end
 
