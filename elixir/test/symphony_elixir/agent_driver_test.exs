@@ -11,8 +11,16 @@ defmodule SymphonyElixir.AgentDriverTest do
   end
 
   describe "known_names/0" do
-    test "includes codex by default" do
-      assert "codex" in AgentDriver.known_names()
+    test "includes the built-in drivers" do
+      names = AgentDriver.known_names()
+      assert "codex" in names
+      assert "droid" in names
+    end
+  end
+
+  describe "resolve/1 — droid" do
+    test "resolves droid to Droid.AppServer" do
+      assert {:ok, SymphonyElixir.Droid.AppServer} = AgentDriver.resolve("droid")
     end
   end
 

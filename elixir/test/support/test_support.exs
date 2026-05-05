@@ -115,6 +115,15 @@ defmodule SymphonyElixir.TestSupport do
           codex_turn_timeout_ms: 3_600_000,
           codex_read_timeout_ms: 5_000,
           codex_stall_timeout_ms: 300_000,
+          droid_command: nil,
+          droid_auto_level: nil,
+          droid_skip_permissions_unsafe: nil,
+          droid_output_format: nil,
+          droid_model: nil,
+          droid_reasoning_effort: nil,
+          droid_turn_timeout_ms: nil,
+          droid_read_timeout_ms: nil,
+          droid_stall_timeout_ms: nil,
           hook_after_create: nil,
           hook_before_run: nil,
           hook_after_run: nil,
@@ -153,6 +162,15 @@ defmodule SymphonyElixir.TestSupport do
     codex_turn_timeout_ms = Keyword.get(config, :codex_turn_timeout_ms)
     codex_read_timeout_ms = Keyword.get(config, :codex_read_timeout_ms)
     codex_stall_timeout_ms = Keyword.get(config, :codex_stall_timeout_ms)
+    droid_command = Keyword.get(config, :droid_command)
+    droid_auto_level = Keyword.get(config, :droid_auto_level)
+    droid_skip_permissions_unsafe = Keyword.get(config, :droid_skip_permissions_unsafe)
+    droid_output_format = Keyword.get(config, :droid_output_format)
+    droid_model = Keyword.get(config, :droid_model)
+    droid_reasoning_effort = Keyword.get(config, :droid_reasoning_effort)
+    droid_turn_timeout_ms = Keyword.get(config, :droid_turn_timeout_ms)
+    droid_read_timeout_ms = Keyword.get(config, :droid_read_timeout_ms)
+    droid_stall_timeout_ms = Keyword.get(config, :droid_stall_timeout_ms)
     hook_after_create = Keyword.get(config, :hook_after_create)
     hook_before_run = Keyword.get(config, :hook_before_run)
     hook_after_run = Keyword.get(config, :hook_after_run)
@@ -195,6 +213,17 @@ defmodule SymphonyElixir.TestSupport do
         "  turn_timeout_ms: #{yaml_value(codex_turn_timeout_ms)}",
         "  read_timeout_ms: #{yaml_value(codex_read_timeout_ms)}",
         "  stall_timeout_ms: #{yaml_value(codex_stall_timeout_ms)}",
+        droid_yaml(%{
+          command: droid_command,
+          auto_level: droid_auto_level,
+          skip_permissions_unsafe: droid_skip_permissions_unsafe,
+          output_format: droid_output_format,
+          model: droid_model,
+          reasoning_effort: droid_reasoning_effort,
+          turn_timeout_ms: droid_turn_timeout_ms,
+          read_timeout_ms: droid_read_timeout_ms,
+          stall_timeout_ms: droid_stall_timeout_ms
+        }),
         hooks_yaml(hook_after_create, hook_before_run, hook_after_run, hook_before_remove, hook_timeout_ms),
         observability_yaml(observability_enabled, observability_refresh_ms, observability_render_interval_ms),
         server_yaml(server_port, server_host),
@@ -227,6 +256,33 @@ defmodule SymphonyElixir.TestSupport do
   end
 
   defp yaml_value(value), do: yaml_value(to_string(value))
+
+  @droid_yaml_keys [
+    {:command, "command"},
+    {:auto_level, "auto_level"},
+    {:skip_permissions_unsafe, "skip_permissions_unsafe"},
+    {:output_format, "output_format"},
+    {:model, "model"},
+    {:reasoning_effort, "reasoning_effort"},
+    {:turn_timeout_ms, "turn_timeout_ms"},
+    {:read_timeout_ms, "read_timeout_ms"},
+    {:stall_timeout_ms, "stall_timeout_ms"}
+  ]
+
+  defp droid_yaml(fields) when is_map(fields) do
+    lines =
+      Enum.flat_map(@droid_yaml_keys, fn {key, label} ->
+        case Map.get(fields, key) do
+          nil -> []
+          value -> ["  #{label}: #{yaml_value(value)}"]
+        end
+      end)
+
+    case lines do
+      [] -> nil
+      _ -> Enum.join(["droid:" | lines], "\n")
+    end
+  end
 
   defp hooks_yaml(nil, nil, nil, nil, timeout_ms), do: "hooks:\n  timeout_ms: #{yaml_value(timeout_ms)}"
 
